@@ -1,81 +1,161 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Get started with Makakoo OS"
+description: "Install Makakoo OS, walk the setup wizard, and make your first Brain query — all AI CLIs sharing one persistent memory in under 5 minutes."
 ---
 
-## Get started in three steps
+Makakoo OS installs a single persistent Brain on your machine and wires it into every AI CLI you already have — Claude Code, Gemini CLI, Codex, OpenCode, Vibe, Cursor, Qwen, Kimi, and pi. After a one-liner install and a short wizard, every session you open in any of those tools reads from and writes to the same memory. This page walks you from zero to your first Brain query.
 
-Get your documentation site running locally and make your first customization.
+<Steps>
+  <Step title="Install Makakoo">
+    Copy the one-liner for your platform and run it in a terminal. The script downloads pre-built `makakoo` and `makakoo-mcp` binaries, places them in your install directory, and automatically runs `makakoo install` to set up the core distro, daemon, and CLI infect step.
 
-### Step 1: Set up your local environment
+    <CodeGroup>
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash macOS / Linux
+    curl -fsSL https://makakoo.com/install.sh | sh
+    ```
 
-### Step 2: Deploy your changes
+    ```powershell Windows
+    iwr -UseBasicParsing https://makakoo.com/install.ps1 | iex
+    ```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```bash Homebrew
+    brew install traylinx/tap/makakoo
+    makakoo install
+    ```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    ```bash From source
+    git clone https://github.com/makakoo/makakoo-os
+    cd makakoo-os
+    cargo install --path makakoo
+    cargo install --path makakoo-mcp
+    makakoo install
+    ```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    </CodeGroup>
 
-### Step 3: Go live
+    <Note>
+      On macOS and Linux the curl-pipe automatically execs `makakoo install` at the end. On Windows, PowerShell does the same. The Homebrew and from-source paths require you to run `makakoo install` yourself after the binary is in place.
+    </Note>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    <Warning>
+      Windows requires **Developer Mode** before running the installer. Go to **Settings → Privacy & security → For developers → Developer Mode** and toggle it on. Makakoo uses symlinks for plugin wiring, which require this permission on Windows.
+    </Warning>
+  </Step>
 
-## Next steps
+  <Step title="Walk the setup wizard">
+    After `makakoo install` finishes — installing the `core` distro, registering the background daemon, and infecting every AI CLI it detects — it hands off to the interactive setup wizard automatically.
 
-Now that you have your docs running, explore these key features:
+    The wizard walks six sections in order:
+
+    | Section | What it configures |
+    |---|---|
+    | `persona` | Your assistant's name, pronoun, and voice |
+    | `brain` | Brain source location (defaults to `~/MAKAKOO/data/Brain/`) |
+    | `cli-agent` | Installs pi, the blessed coding agent |
+    | `terminal` | Installs Ghostty (macOS only) |
+    | `model-provider` | Your default LLM adapter |
+    | `infect` | Re-runs infect to catch any new CLI hosts |
+
+    Press Enter at any prompt to accept the default. The wizard is fully idempotent — run it again at any time or re-run a single section:
+
+    ```bash
+    makakoo setup --only model-provider
+    ```
+
+    <Note>
+      macOS may show a security prompt about a background item the first time the daemon registers. Click **Allow** — this is a one-time approval for the LaunchAgent that keeps Makakoo running.
+    </Note>
+  </Step>
+
+  <Step title="Verify the install">
+    Run these commands. All should succeed on a fresh install:
+
+    ```bash
+    makakoo --version
+    makakoo daemon status
+    makakoo sancho status
+    makakoo query "hello"
+    ```
+
+    Expected output:
+
+    ```
+    makakoo 0.1.6
+    ```
+
+    ```
+    running   pid=51234   uptime=2m
+    ```
+
+    ```
+    I don't have any records yet — your Brain is empty. Try writing a
+    journal entry with `makakoo journal add "<text>"`.
+    ```
+
+    <Tip>
+      If `makakoo` is not found after install, add `~/.local/bin` to your PATH. See [Installation](/installation) for the one-line fix.
+    </Tip>
+  </Step>
+
+  <Step title="Open an AI CLI and ask your Brain">
+    Open any infected AI CLI — Claude Code, Gemini CLI, or whichever you have:
+
+    <Tabs>
+      <Tab title="macOS / Linux">
+        ```bash
+        claude
+        # or: gemini, opencode, codex, vibe, qwen
+        ```
+      </Tab>
+      <Tab title="Windows">
+        ```powershell
+        claude
+        # or: gemini, opencode, codex, vibe, qwen
+        ```
+      </Tab>
+    </Tabs>
+
+    Every session now opens with a Makakoo bootstrap block. The AI knows where your Brain lives and has access to memory read and write tools. On a fresh install the Brain is empty, so try:
+
+    ```
+    > Remember I decided to use PostgreSQL for the main database
+    ```
+
+    Makakoo writes that to today's journal automatically.
+  </Step>
+</Steps>
+
+## Your first Brain query
+
+Once you have written something to the Brain — either through an AI CLI or directly — you can search and query it from any terminal:
+
+```bash
+# Full-text search — fast, no LLM required
+makakoo search "PostgreSQL"
+
+# Natural-language query — FTS retrieval fused with LLM synthesis
+makakoo query "what did I decide about the database?"
+
+# Ask anything across all your journals and pages
+makakoo query "what are my active projects?"
+```
+
+The `query` command retrieves the most relevant Brain entries with FTS5, passes them to your configured LLM, and returns a synthesised answer.
+
+## What to do next
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Installation" icon="download" href="/installation">
+    Per-OS details, PATH fix, shell completions, Gatekeeper notes, and upgrade instructions
+  </Card>
+  <Card title="Setup wizard" icon="wand-magic-sparkles" href="/guides/setup-wizard">
+    Re-run individual wizard sections and understand what each one configures
+  </Card>
+  <Card title="Brain and memory" icon="brain" href="/concepts/brain-and-memory">
+    How journals, pages, FTS5, and vector search work together
+  </Card>
+  <Card title="Infect and AI CLIs" icon="virus" href="/concepts/infect-and-ai-clis">
+    Which CLIs are supported and how the bootstrap block works
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
